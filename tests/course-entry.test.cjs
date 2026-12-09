@@ -2,7 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-test('Island 1 requests fullscreen during the click and opens the game',async()=>{
+test('Island 1 fills the browser without requesting native fullscreen',async()=>{
   const buttons=[{dataset:{island:'1'},addEventListener(type,fn){this.click=fn;}}];
   const app={innerHTML:'',querySelectorAll(selector){return selector==='[data-island]'?buttons:[];}};
   let fullscreen=0, shell;
@@ -13,6 +13,6 @@ test('Island 1 requests fullscreen during the click and opens the game',async()=
   await new Promise(r=>setImmediate(r));
   assert.match(app.innerHTML,/View lessons/);
   buttons[0].click();
-  assert.equal(fullscreen,1);
+  assert.equal(fullscreen,0);
   assert.equal(shell.child.src,'course-game.html?stage=106217');
 });
