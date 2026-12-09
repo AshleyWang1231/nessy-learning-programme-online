@@ -2,10 +2,11 @@
   const app = document.getElementById('app');
   const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let data, videos = {}, worksheets = {};
-  const games = new Set(Object.keys(window.NessyCourseGames));
+  const games = new Set([...Object.keys(window.NessyCourseGames), ...Object.keys(window.NessyBrainGames)]);
   function gameLabel(id) {
     try {
       const r=JSON.parse(localStorage.getItem('nessy.course.stage.'+id));
+      if (r && String(r.stageId)===String(id) && r.total===10 && r.endedEarly===true && Number.isInteger(r.hits) && Number.isInteger(r.misses) && r.hits>=0 && r.misses>=0 && r.hits+r.misses>0 && r.hits+r.misses<10) return `▶ Try again · ${r.hits}/10 (${r.hits+r.misses} answered)`;
       if (r && String(r.stageId)===String(id) && Number.isInteger(r.hits) && Number.isInteger(r.misses) && r.hits>=0 && r.misses>=0 && r.hits+r.misses===10) return `▶ Play · ${r.hits}/10`;
     } catch (_) {}
     return '▶ Play';

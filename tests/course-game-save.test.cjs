@@ -5,14 +5,14 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const receiver=require('../stage-results.js');
 
-function fixture(commit) {
+function fixture(commit, stage='106217') {
   const events={}, backEvents={}, entries=new Map();
   const back={href:'http://localhost/index.html#lesson-1-2',addEventListener(k,f){backEvents[k]=f;}};
   const status={setAttribute(){},textContent:''};
-  const c={URLSearchParams,location:{search:'?stage=106217',href:''},setTimeout:fn=>fn(),
+  const c={URLSearchParams,location:{search:'?stage='+stage,href:''},setTimeout:fn=>fn(),
     document:{createElement(){return status;},addEventListener(k,f){(events[k]??=[]).push(f);},
       body:{append(){}},querySelector(){return {nlpLaunchProbe(){return true;}};},getElementById(){return back;}},
-    localStorage:{setItem(k,v){entries.set(k,v);}},NessyStageResults:receiver,NessyCourseGames:{'106217':2},nlpCourseCommit:commit};
+    localStorage:{setItem(k,v){entries.set(k,v);}},NessyStageResults:receiver,NessyCourseGames:{'106217':2},NessyBrainGames:{'106477':8},nlpCourseCommit:commit};
   c.window=c;vm.runInNewContext(fs.readFileSync(require.resolve('../course-game.js'),'utf8'),c);
   for(const f of events.DOMContentLoaded)f();
   c.nlpProbeHomeReady();
@@ -29,6 +29,15 @@ test('completion and return wait for the legacy database commit',async()=>{
   release(true);await returning;
   assert.equal(JSON.parse(f.entries.get('nessy.course.stage.106217')).hits,8);
   assert.match(f.c.location.href,/#lesson-1-2$/);
+});
+
+test('Brain Drain early end is saved with actual answers and returns to its lesson',async()=>{
+  const f=fixture(async()=>true,'106477');
+  f.c.nlpProbeGameResults('SC16IR93',0,4,true,'01:17',false,'stage_106477');
+  await new Promise(r=>setImmediate(r));
+  const saved=JSON.parse(f.entries.get('nessy.course.stage.106477'));
+  assert.equal(saved.misses,4);assert.equal(saved.total,10);assert.equal(saved.endedEarly,true);
+  assert.match(f.status.textContent,/4 answered/);
 });
 
 test('a failed legacy commit does not record a completed activity',async()=>{

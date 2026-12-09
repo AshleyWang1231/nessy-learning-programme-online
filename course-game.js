@@ -1,7 +1,9 @@
 (function () {
   'use strict';
   const stageId = new URLSearchParams(location.search).get('stage');
-  const lesson = window.NessyCourseGames[stageId];
+  const brain = !!(window.NessyBrainGames && window.NessyBrainGames[stageId]);
+  const lesson = brain ? window.NessyBrainGames[stageId] : window.NessyCourseGames[stageId];
+  const gameId = brain ? 'SC16IR93' : 'JP7IM4NZ';
   const status = document.createElement('p');
   status.setAttribute('role', 'status');
   document.addEventListener('DOMContentLoaded', () => document.body.append(status));
@@ -10,7 +12,7 @@
     return;
   }
   const receiver = window.NessyStageResults.createStageResultReceiver({
-    stageId, gameId: 'JP7IM4NZ', total: 10,
+    stageId, gameId, total: 10, allowEarlyEnd: brain,
     save: result => localStorage.setItem('nessy.course.stage.' + stageId, JSON.stringify(result)),
   });
   let requested = false;
@@ -41,7 +43,7 @@
     }, 0);
   };
   window.nlpProbeGameStarted = (id, wordlist) => {
-    if (id === 'JP7IM4NZ' && wordlist === 'stage_' + stageId) receiver.start();
+    if (id === gameId && wordlist === 'stage_' + stageId) receiver.start();
     else receiver.cancel();
   };
   window.nlpProbeGameResults = (id, hits, misses, single, time, legacyError, wordlist) => {
@@ -52,7 +54,7 @@
       try {
         if (legacyError !== false || !await window.nlpCourseCommit()) throw Error('legacy save failed');
         if (!receiver.accept(id, hits, misses, single, time)) throw Error('invalid result');
-        status.textContent = 'Activity result saved: ' + hits + '/' + (hits + misses) + '.';
+        status.textContent = 'Activity result saved: ' + hits + '/10' + (brain && hits + misses < 10 ? ' (' + (hits + misses) + ' answered)' : '') + '.';
         return true;
       } catch (error) {
         status.textContent = 'The activity result could not be saved in this browser.';
