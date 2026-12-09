@@ -199,9 +199,9 @@ details .link{margin-top:.5rem; background:var(--panel); border:2px solid var(--
 body{padding:0;overflow:hidden;background:#10273a}
 .app{min-height:100dvh;display:block}
 .app>header,.app>footer,.app>details,.char,.extra{display:none!important}
-#frame{position:fixed;inset:3.25rem 0 0;width:100%;height:calc(100dvh - 3.25rem);display:grid;place-items:center;gap:0}
-#stage{width:min(100vw,calc((100dvh - 3.25rem) * 4 / 3));border:0;border-radius:0;box-shadow:none;animation:none;opacity:1}
-#dock{position:fixed;top:.25rem;right:.35rem;width:min(21rem,55vw);height:2.75rem;z-index:11;padding:.1rem .4rem;gap:.2rem}
+#frame{position:fixed;inset:0;width:100%;height:100dvh;display:grid;place-items:center;gap:0}
+#stage{width:min(100vw,calc(100dvh * 4 / 3));border:0;border-radius:0;box-shadow:none;animation:none;opacity:1}
+#dock{display:none!important}
 #mute{width:2rem;height:2rem}
 #fs{height:2.2rem;padding:0 .65rem;box-shadow:none;font-size:.85rem}
 #course-back{z-index:101!important;top:.35rem!important;left:.35rem!important;padding:.45rem .65rem!important}
@@ -336,8 +336,7 @@ body{padding:0;overflow:hidden;background:#10273a}
   /* ---------- volume / boost ---------- */
   const vol = $('vol'), lvl = $('lvl'), mute = $('mute');
   let muted = false, last = 100;
-  const saved = parseInt(store.get('nlp-vol'), 10);
-  if (saved >= 0 && saved <= 300) { const v = Math.min(saved, 100); vol.value = v; last = v || 100; }   // never restore boost: always start at 100% or lower
+  vol.value = 100; // Course mode starts audible; volume controls are hidden.
   if (!nlpAudio.supported) { vol.max = 100; vol.parentElement.classList.add('no-boost'); }   // no boost without the Web Audio hook
   function applyVolume() {
     const v = muted ? 0 : +vol.value, f = v / 100;
