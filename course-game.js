@@ -1,11 +1,11 @@
 (function () {
   'use strict';
   const stageId = new URLSearchParams(location.search).get('stage');
-  const supported = new Set(['106217', '106224']);
+  const lesson = window.NessyCourseGames[stageId];
   const status = document.createElement('p');
   status.setAttribute('role', 'status');
   document.addEventListener('DOMContentLoaded', () => document.body.append(status));
-  if (!supported.has(stageId)) {
+  if (!lesson) {
     status.textContent = 'This activity is not available yet.';
     return;
   }
@@ -16,7 +16,8 @@
   let requested = false;
   let pendingSave = null;
   document.addEventListener('DOMContentLoaded', () => {
-    const back = document.querySelector('a[href="index.html#lesson-1-2"]');
+    const back = document.getElementById('course-back');
+    back.href = 'index.html#lesson-1-' + lesson;
     back.addEventListener('click', async event => {
       if (!pendingSave) return;
       event.preventDefault();

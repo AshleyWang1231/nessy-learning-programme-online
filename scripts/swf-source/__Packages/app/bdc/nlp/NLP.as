@@ -1292,7 +1292,7 @@ class app.bdc.nlp.NLP extends app.bdc.nlp.Methods
    }
    function $launchProbe(stageId)
    {
-      if(stageId != "106217" && stageId != "106224") return false;
+      if(stageId != "106217" && stageId != "106224" && stageId != "106231" && stageId != "106238" && stageId != "106245" && stageId != "106357" && stageId != "106369" && stageId != "106396" && stageId != "106429" && stageId != "106458" && stageId != "106464" && stageId != "106470" && stageId != "106531" && stageId != "106562") return false;
       if(!app.bdc.nlp.data.ApplicationData.LOGGED_IN) return false;
       var games = this.getGameData(CORE_CONNECTION_ID);
       var i = 0;
