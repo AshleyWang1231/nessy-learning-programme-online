@@ -23,6 +23,13 @@ test('each Island 1 Brain Drain stage has its own lesson mapping and converted q
     assert.ok(xml.includes(packaged.xml));
   }
 });
+test('course uses an auto-start Gorilla Tickler player while retaining the original game',()=>{
+  const config=fs.readFileSync(path.join(root,'system/data/config-course.xml'),'utf8');
+  assert.match(config,/resources\/games\/gorilla_tickler\/gorilla_tickler_course\.swf/);
+  for(const file of ['resources/games/gorilla_tickler/gorilla_tickler.swf','resources/games/gorilla_tickler/gorilla_tickler_course.swf']) {
+    const size=fs.statSync(path.join(root,file)).size;assert.ok(size>0);assert.equal(manifest.files[file],size);
+  }
+});
 test('the linked game stages have independent wordlists and all required audio',()=>{
   const sample=require('./wordlist-106217.sample.json');
   const p=packageStage('word',sample);

@@ -456,7 +456,7 @@
 			<associatedRule></associatedRule>
 		</feature>
 
-		<feature name="gorillaTickler" path="resources/games/gorilla_tickler/gorilla_tickler.swf" available="true" connectionId="JP7IM4NZ" game="true" debug="true">
+		<feature name="gorillaTickler" path="resources/games/gorilla_tickler/gorilla_tickler_course.swf" available="true" connectionId="JP7IM4NZ" game="true" debug="true">
 			<dynamic>true</dynamic>
 			<custom>false</custom>
 			<customConfig>
