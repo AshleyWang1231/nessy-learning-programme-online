@@ -2,6 +2,14 @@
   const app = document.getElementById('app');
   const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let data, videos = {}, worksheets = {};
+  const games = new Set(["106217", "106224"]);
+  function gameLabel(id) {
+    try {
+      const r=JSON.parse(localStorage.getItem('nessy.course.stage.'+id));
+      if (r && String(r.stageId)===String(id) && Number.isInteger(r.hits) && Number.isInteger(r.misses) && r.hits>=0 && r.misses>=0 && r.hits+r.misses===10) return `▶ Play · ${r.hits}/10`;
+    } catch (_) {}
+    return '▶ Play';
+  }
   function map() {
     app.innerHTML = `<div class="course-wrap"><div class="intro"><div><span class="tag">READING & SPELLING</span><h1>Choose an island</h1><p>Explore the course, one lesson at a time.</p></div></div><div class="island-grid">${data.islands.map(i=>`<button class="island-card" data-island="${i.number}"><img src="assets/course/island-${i.number}.png" alt=""><b>Island ${i.number}</b></button>`).join('')}</div></div>`;
     app.querySelectorAll('[data-island]').forEach(b=>b.addEventListener('click',()=>island(Number(b.dataset.island))));window.scrollTo(0,0);
@@ -13,7 +21,7 @@
   }
   function lesson(islandNumber,number) {
     const islandData=data.islands.find(i=>i.number===islandNumber);const entry=islandData?.lessons.find(l=>l.number===number);if(!entry)return map();
-    app.innerHTML=`<div class="course-wrap"><button class="back" id="back">← Island ${islandNumber}</button><div class="panel"><div class="panel-head"><span class="num">${entry.number}</span><div><span class="tag" style="color:#4b8aa6">ISLAND ${islandNumber} · LESSON ${entry.number}</span><h2>${escape(entry.name)}</h2><p>Learning activities</p></div></div><div class="lesson-detail"><div class="notice"><strong>Classic games are ready to explore.</strong> Games are not yet connected to the activities below.<br><a class="classic-button" href="legacy.html">Open classic programme →</a></div>${entry.journeys.map(j=>`<section class="journey"><h3>${escape(j.name)}</h3>${j.stages.map(s=>videos[s.id]?`<button class="stage stage-video" data-video="${s.id}"><span>${escape(s.name)}</span><small>▶ Watch</small></button>`:worksheets[s.id]?`<a class="stage stage-video" href="${escape(worksheets[s.id])}" target="_blank" rel="noopener noreferrer"><span>${escape(s.name)}</span><small>↗ Open worksheet</small></a>`:`<div class="stage"><span>${escape(s.name)}</span><small>Not yet linked</small></div>`).join('')}</section>`).join('')}<p class="caption">Course sequence: Reading & Spelling en-GB 4.0.2. Games and learning progress are still being connected.</p></div></div></div>`;
+    app.innerHTML=`<div class="course-wrap"><button class="back" id="back">← Island ${islandNumber}</button><div class="panel"><div class="panel-head"><span class="num">${entry.number}</span><div><span class="tag" style="color:#4b8aa6">ISLAND ${islandNumber} · LESSON ${entry.number}</span><h2>${escape(entry.name)}</h2><p>Learning activities</p></div></div><div class="lesson-detail"><div class="notice"><strong>Classic games are being connected.</strong> Activities marked Play are ready to try.<br><a class="classic-button" href="legacy.html">Open classic programme →</a></div>${entry.journeys.map(j=>`<section class="journey"><h3>${escape(j.name)}</h3>${j.stages.map(s=>videos[s.id]?`<button class="stage stage-video" data-video="${s.id}"><span>${escape(s.name)}</span><small>▶ Watch</small></button>`:games.has(String(s.id))?`<a class="stage stage-video" href="course-game.html?stage=${encodeURIComponent(s.id)}"><span>${escape(s.name)}</span><small>${gameLabel(s.id)}</small></a>`:worksheets[s.id]?`<a class="stage stage-video" href="${escape(worksheets[s.id])}" target="_blank" rel="noopener noreferrer"><span>${escape(s.name)}</span><small>↗ Open worksheet</small></a>`:`<div class="stage"><span>${escape(s.name)}</span><small>Not yet linked</small></div>`).join('')}</section>`).join('')}<p class="caption">Course sequence: Reading & Spelling en-GB 4.0.2. Games and learning progress are still being connected.</p></div></div></div>`;
     app.querySelectorAll('[data-video]').forEach(button => button.onclick = () => {
       const stage = entry.journeys.flatMap(j => j.stages).find(s => String(s.id) === button.dataset.video);
       if (!stage || !videos[stage.id]) return;
@@ -24,5 +32,5 @@
     document.getElementById('back').onclick=()=>island(islandNumber);window.scrollTo(0,0);
   }
   document.getElementById('home').onclick=()=>{if(data)map()};
-  Promise.all([fetch('course-index.json').then(r=>{if(!r.ok)throw Error('course data unavailable');return r.json()}),fetch('island-1-videos.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('island-1-worksheets.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([result,videoIndex,worksheetIndex])=>{data=result;videos=videoIndex;worksheets=worksheetIndex;map()}).catch(()=>{app.innerHTML='<div class="course-wrap"><div class="error">The course list could not be loaded. <a href="legacy.html">Open the classic programme</a></div></div>'});
+  Promise.all([fetch('course-index.json').then(r=>{if(!r.ok)throw Error('course data unavailable');return r.json()}),fetch('island-1-videos.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('island-1-worksheets.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([result,videoIndex,worksheetIndex])=>{data=result;videos=videoIndex;worksheets=worksheetIndex;const route=location.hash.match(/^#lesson-(\d+)-(\d+)$/);if(route)lesson(Number(route[1]),Number(route[2]));else map()}).catch(()=>{app.innerHTML='<div class="course-wrap"><div class="error">The course list could not be loaded. <a href="legacy.html">Open the classic programme</a></div></div>'});
 })();
