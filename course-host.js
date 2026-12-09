@@ -38,6 +38,20 @@
     clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 400);
   };
   window.nlpCourseCommit = () => saveNow();
+  window.nlpCourseNuggets = () => {
+    let temp = null;
+    try {
+      const bytes = read('tmp/default-student.tmp');
+      const profile = bytes && SQL ? (temp = new SQL.Database(bytes)) : db;
+      if (!profile) return null;
+      const result = profile.exec("SELECT value FROM general WHERE name = 'nuggetCount' LIMIT 1");
+      const raw = result[0]?.values[0]?.[0];
+      if (raw === undefined || raw === null || !/^\d+$/.test(String(raw))) return null;
+      const count = Number(raw);
+      return Number.isSafeInteger(count) ? count : null;
+    } catch (error) { console.error('Nugget read failed', error); return null; }
+    finally { if (temp) temp.close(); }
+  };
   // Don't lose the last <400ms of progress when the tab is closed or backgrounded.
   addEventListener('pagehide', saveNow);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveNow(); });
@@ -145,7 +159,7 @@
     queue.mark({ o: [], d: [], n: [] });
     if (await queue.flush()) {
       try {
-        for (const key of Object.keys(localStorage)) if (key.startsWith('nessy.course.stage.')) localStorage.removeItem(key);
+        for (const key of Object.keys(localStorage)) if (key.startsWith('nessy.course.stage.') || key === 'nessy.course.nuggets') localStorage.removeItem(key);
         location.reload();
       } catch (e) { resetting = false; alert('The game profile was reset, but course results could not be cleared.'); }
     } else {

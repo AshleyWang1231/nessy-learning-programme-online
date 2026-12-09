@@ -11,6 +11,15 @@
     } catch (_) {}
     return '▶ Play';
   }
+  function showNuggets() {
+    const badge = document.getElementById('course-nuggets');
+    if (!badge) return;
+    try {
+      const raw = localStorage.getItem('nessy.course.nuggets');
+      badge.textContent = raw !== null && /^\d+$/.test(raw) ? '◆ ' + raw : '';
+    } catch (_) { badge.textContent = ''; }
+  }
+  showNuggets();
   function openGame(stageId) {
     const shell = document.createElement('div');
     shell.className = 'course-game-shell';
@@ -23,6 +32,10 @@
     document.body.append(shell);
     const onReturn = event => {
       if (event.origin !== location.origin || event.source !== frame.contentWindow || event.data?.type !== 'nessy-course-return') return;
+      if (Number.isSafeInteger(event.data.nuggets) && event.data.nuggets >= 0) {
+        try { localStorage.setItem('nessy.course.nuggets', String(event.data.nuggets)); } catch (_) {}
+        showNuggets();
+      }
       window.removeEventListener('message', onReturn);
       shell.remove();
       const route = String(event.data.hash || '').match(/^#lesson-(\d+)-(\d+)$/);
