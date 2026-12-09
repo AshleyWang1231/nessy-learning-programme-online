@@ -26,7 +26,11 @@
       if (!pendingSave && !embedded) return;
       event.preventDefault();
       if (pendingSave && !await pendingSave) return;
-      if (embedded) window.parent.postMessage({type: 'nessy-course-return', hash: '#lesson-1-' + lesson}, location.origin);
+      if (embedded) {
+        if (!await window.nlpCourseCommit()) { status.textContent = 'Progress could not be saved. Please try again.'; return; }
+        const nuggets = typeof window.nlpCourseNuggets === 'function' ? window.nlpCourseNuggets() : null;
+        window.parent.postMessage({type: 'nessy-course-return', hash: '#lesson-1-' + lesson, nuggets}, location.origin);
+      }
       else location.href = back.href;
     });
   });

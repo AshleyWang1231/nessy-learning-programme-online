@@ -62,3 +62,16 @@ test('replaying the same activity records a new result, but another word list is
   await new Promise(r=>setImmediate(r));
   assert.equal(JSON.parse(f.entries.get('nessy.course.stage.106217')).hits,9);
 });
+test('embedded return waits for profile commit and sends the saved nugget total',async()=>{
+  let release; const f=fixture(()=>new Promise(r=>release=r));
+  const messages=[];
+  f.c.parent={postMessage(message,origin){messages.push({message,origin});}};
+  f.c.location.origin='http://localhost';
+  f.c.nlpCourseNuggets=()=>7;
+  let prevented=false;
+  const returning=f.backEvents.click({preventDefault(){prevented=true;}});
+  assert.equal(prevented,true); assert.equal(messages.length,0);
+  release(true); await returning;
+  assert.equal(messages[0].message.nuggets,7);
+  assert.equal(messages[0].message.hash,'#lesson-1-2');
+});
