@@ -1,0 +1,55 @@
+'use strict';
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const receiver=require('../stage-results.js');
+
+function fixture(commit) {
+  const events={}, backEvents={}, entries=new Map();
+  const back={href:'http://localhost/index.html#lesson-1-2',addEventListener(k,f){backEvents[k]=f;}};
+  const status={setAttribute(){},textContent:''};
+  const c={URLSearchParams,location:{search:'?stage=106217',href:''},setTimeout:fn=>fn(),
+    document:{createElement(){return status;},addEventListener(k,f){(events[k]??=[]).push(f);},
+      body:{append(){}},querySelector(s){return s==='ruffle-player'?{nlpLaunchProbe(){return true;}}:back;}},
+    localStorage:{setItem(k,v){entries.set(k,v);}},NessyStageResults:receiver,nlpCourseCommit:commit};
+  c.window=c;vm.runInNewContext(fs.readFileSync(require.resolve('../course-game.js'),'utf8'),c);
+  for(const f of events.DOMContentLoaded)f();
+  c.nlpProbeHomeReady();
+  return {c,status,entries,backEvents};
+}
+
+test('completion and return wait for the legacy database commit',async()=>{
+  let release;const f=fixture(()=>new Promise(r=>release=r));
+  f.c.nlpProbeGameResults('JP7IM4NZ',8,2,true,'01:00',false,'stage_106217');
+  assert.equal(f.entries.size,0);
+  let prevented=false;
+  const returning=f.backEvents.click({preventDefault(){prevented=true;}});
+  assert.equal(prevented,true);assert.equal(f.c.location.href,'');
+  release(true);await returning;
+  assert.equal(JSON.parse(f.entries.get('nessy.course.stage.106217')).hits,8);
+  assert.match(f.c.location.href,/#lesson-1-2$/);
+});
+
+test('a failed legacy commit does not record a completed activity',async()=>{
+  const f=fixture(async()=>false);
+  f.c.nlpProbeGameResults('JP7IM4NZ',8,2,true,'01:00',false,'stage_106217');
+  await new Promise(r=>setImmediate(r));
+  assert.equal(f.entries.size,0);
+  assert.match(f.status.textContent,/could not be saved/);
+});
+
+test('replaying the same activity records a new result, but another word list is ignored',async()=>{
+  const f=fixture(async()=>true);
+  f.c.nlpProbeGameResults('JP7IM4NZ',8,2,true,'01:00',false,'stage_106217');
+  await new Promise(r=>setImmediate(r));
+  assert.equal(JSON.parse(f.entries.get('nessy.course.stage.106217')).hits,8);
+  f.c.nlpProbeGameStarted('JP7IM4NZ','stage_106217');
+  f.c.nlpProbeGameResults('JP7IM4NZ',9,1,true,'00:50',false,'stage_106217');
+  await new Promise(r=>setImmediate(r));
+  assert.equal(JSON.parse(f.entries.get('nessy.course.stage.106217')).hits,9);
+  f.c.nlpProbeGameStarted('JP7IM4NZ','cvc a');
+  f.c.nlpProbeGameResults('JP7IM4NZ',10,0,true,'00:40',false,'cvc a');
+  await new Promise(r=>setImmediate(r));
+  assert.equal(JSON.parse(f.entries.get('nessy.course.stage.106217')).hits,9);
+});
