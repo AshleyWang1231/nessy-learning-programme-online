@@ -21,14 +21,9 @@
     frame.src = 'course-game.html?stage=' + encodeURIComponent(stageId);
     shell.append(frame);
     document.body.append(shell);
-    const request = shell.requestFullscreen || shell.webkitRequestFullscreen;
-    if (request) {
-      try { const result = request.call(shell); if (result && result.catch) result.catch(() => {}); } catch (_) {}
-    }
     const onReturn = event => {
       if (event.origin !== location.origin || event.source !== frame.contentWindow || event.data?.type !== 'nessy-course-return') return;
       window.removeEventListener('message', onReturn);
-      if (document.fullscreenElement === shell && document.exitFullscreen) document.exitFullscreen().catch(() => {});
       shell.remove();
       const route = String(event.data.hash || '').match(/^#lesson-(\d+)-(\d+)$/);
       if (route) { location.hash = route[0]; lesson(Number(route[1]), Number(route[2])); }
