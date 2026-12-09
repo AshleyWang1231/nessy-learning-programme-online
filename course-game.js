@@ -22,9 +22,12 @@
     const back = document.getElementById('course-back');
     back.href = 'index.html#lesson-1-' + lesson;
     back.addEventListener('click', async event => {
-      if (!pendingSave) return;
+      const embedded = window.parent && window.parent !== window;
+      if (!pendingSave && !embedded) return;
       event.preventDefault();
-      if (await pendingSave) location.href = back.href;
+      if (pendingSave && !await pendingSave) return;
+      if (embedded) window.parent.postMessage({type: 'nessy-course-return', hash: '#lesson-1-' + lesson}, location.origin);
+      else location.href = back.href;
     });
   });
   window.nlpProbeHomeReady = () => {
