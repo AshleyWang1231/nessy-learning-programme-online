@@ -2,7 +2,7 @@
   const app = document.getElementById('app');
   const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let data, videos = {}, worksheets = {};
-  const games = new Set(["106217", "106224"]);
+  const games = new Set(Object.keys(window.NessyCourseGames));
   function gameLabel(id) {
     try {
       const r=JSON.parse(localStorage.getItem('nessy.course.stage.'+id));

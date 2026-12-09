@@ -11,8 +11,8 @@ function fixture(commit) {
   const status={setAttribute(){},textContent:''};
   const c={URLSearchParams,location:{search:'?stage=106217',href:''},setTimeout:fn=>fn(),
     document:{createElement(){return status;},addEventListener(k,f){(events[k]??=[]).push(f);},
-      body:{append(){}},querySelector(s){return s==='ruffle-player'?{nlpLaunchProbe(){return true;}}:back;}},
-    localStorage:{setItem(k,v){entries.set(k,v);}},NessyStageResults:receiver,nlpCourseCommit:commit};
+      body:{append(){}},querySelector(){return {nlpLaunchProbe(){return true;}};},getElementById(){return back;}},
+    localStorage:{setItem(k,v){entries.set(k,v);}},NessyStageResults:receiver,NessyCourseGames:{'106217':2},nlpCourseCommit:commit};
   c.window=c;vm.runInNewContext(fs.readFileSync(require.resolve('../course-game.js'),'utf8'),c);
   for(const f of events.DOMContentLoaded)f();
   c.nlpProbeHomeReady();

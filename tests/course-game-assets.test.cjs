@@ -6,11 +6,18 @@ const path=require('node:path');
 const {packageStage}=require('../scripts/stage-package.cjs');
 const root=path.join(__dirname,'..');
 const manifest=require('../manifest.json');
+const games=require('../course-games.js');
+test('every Island 1 Gorilla Tickler stage has a lesson-aware game mapping',()=>{
+  const island=require('../course-index.json').islands[0];
+  const expected=island.lessons.flatMap(l=>l.journeys.flatMap(j=>j.stages.filter(s=>/Gorilla Tickler/i.test(s.name)).map(s=>[String(s.id),l.number])));
+  assert.equal(expected.length,14);
+  assert.deepEqual(Object.entries(games).sort(),expected.sort());
+});
 test('the linked game stages have independent wordlists and all required audio',()=>{
   const sample=require('./wordlist-106217.sample.json');
   const p=packageStage('word',sample);
   assert.equal(fs.readFileSync(path.join(root,p.xmlPath),'utf8'),p.xml);
-  for(const stage of ['106217','106224']) {
+  for(const stage of Object.keys(games)) {
     const dir=`assets/stage-wordlists/stage_${stage}`;
     const xml=`${dir}/stage_${stage}.xml`;
     assert.ok(fs.existsSync(path.join(root,xml)));
