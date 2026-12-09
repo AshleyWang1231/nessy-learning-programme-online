@@ -11,9 +11,34 @@
     } catch (_) {}
     return '▶ Play';
   }
+  function openGame(stageId) {
+    const shell = document.createElement('div');
+    shell.className = 'course-game-shell';
+    const frame = document.createElement('iframe');
+    frame.title = 'Reading and Spelling game';
+    frame.setAttribute('allow', 'autoplay; fullscreen');
+    frame.setAttribute('allowfullscreen', '');
+    frame.src = 'course-game.html?stage=' + encodeURIComponent(stageId);
+    shell.append(frame);
+    document.body.append(shell);
+    const request = shell.requestFullscreen || shell.webkitRequestFullscreen;
+    if (request) {
+      try { const result = request.call(shell); if (result && result.catch) result.catch(() => {}); } catch (_) {}
+    }
+    const onReturn = event => {
+      if (event.origin !== location.origin || event.source !== frame.contentWindow || event.data?.type !== 'nessy-course-return') return;
+      window.removeEventListener('message', onReturn);
+      if (document.fullscreenElement === shell && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      shell.remove();
+      const route = String(event.data.hash || '').match(/^#lesson-(\d+)-(\d+)$/);
+      if (route) { location.hash = route[0]; lesson(Number(route[1]), Number(route[2])); }
+      else map();
+    };
+    window.addEventListener('message', onReturn);
+  }
   function map() {
     app.innerHTML = `<div class="course-wrap"><div class="intro"><div><span class="tag">READING & SPELLING</span><h1>Choose an island</h1><p>Choose Island 1 to start playing.</p></div></div><div class="island-grid">${data.islands.map(i=>`<button class="island-card" data-island="${i.number}" ${i.number===1?'':'disabled'}><img src="assets/course/island-${i.number}.png" alt=""><b>Island ${i.number}${i.number===1?' · Play':' · Coming later'}</b></button>`).join('')}</div><button class="view-lessons" id="view-lessons">View lessons in Island 1</button></div>`;
-    app.querySelectorAll('[data-island]').forEach(b=>b.addEventListener('click',()=>{if(Number(b.dataset.island)===1) location.href='course-game.html?stage=106217';}));
+    app.querySelectorAll('[data-island]').forEach(b=>b.addEventListener('click',()=>{if(Number(b.dataset.island)===1) openGame('106217');}));
     document.getElementById('view-lessons').onclick=()=>island(1);window.scrollTo(0,0);
   }
   function island(number) {
