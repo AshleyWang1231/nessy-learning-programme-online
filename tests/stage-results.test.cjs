@@ -30,3 +30,11 @@ test('a failed save remains retryable and a second start cannot replace a live a
   assert.throws(()=>r.accept('JP7IM4NZ',0,10,true,''),/storage unavailable/);
   assert.equal(r.accept('JP7IM4NZ',0,10,true,''),true);
 });
+
+test('an early Brain Drain result records answered and planned questions separately', () => {
+  const saved=[];
+  const r=createStageResultReceiver({stageId:'106477',gameId:'SC16IR93',total:10,allowEarlyEnd:true,save:x=>saved.push(x)});
+  r.start();
+  assert.equal(r.accept('SC16IR93',0,4,true,'01:17'),true);
+  assert.deepEqual(saved,[{stageId:'106477',gameId:'SC16IR93',hits:0,misses:4,time:'01:17',total:10,endedEarly:true}]);
+});

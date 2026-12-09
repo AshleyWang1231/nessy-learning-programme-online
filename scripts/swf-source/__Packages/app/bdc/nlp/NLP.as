@@ -1292,25 +1292,27 @@ class app.bdc.nlp.NLP extends app.bdc.nlp.Methods
    }
    function $launchProbe(stageId)
    {
-      if(stageId != "106217" && stageId != "106224" && stageId != "106231" && stageId != "106238" && stageId != "106245" && stageId != "106357" && stageId != "106369" && stageId != "106396" && stageId != "106429" && stageId != "106458" && stageId != "106464" && stageId != "106470" && stageId != "106531" && stageId != "106562") return false;
+      var brain = stageId == "106253" || stageId == "106477";
+      if(!brain && stageId != "106217" && stageId != "106224" && stageId != "106231" && stageId != "106238" && stageId != "106245" && stageId != "106357" && stageId != "106369" && stageId != "106396" && stageId != "106429" && stageId != "106458" && stageId != "106464" && stageId != "106470" && stageId != "106531" && stageId != "106562") return false;
       if(!app.bdc.nlp.data.ApplicationData.LOGGED_IN) return false;
       var games = this.getGameData(CORE_CONNECTION_ID);
       var i = 0;
       while(i < games.length)
       {
-         if(games[i].name == "gorillaTickler")
+         var gameName = brain ? "brainDrain" : "gorillaTickler";
+         if(games[i].name == gameName)
          {
             var d = games[i].data;
-            var cfg = {name:"gorillaTickler",readingOrSpelling:"reading",dynamicGame:d.dynamicGame,customConfigXML:d.customConfig.xml.path,customWordlists:d.customConfig.wordlists,useSounds:d.useSounds,autoLoadSounds:d.autoLoadSounds};
+            var cfg = {name:gameName,readingOrSpelling:"reading",dynamicGame:d.dynamicGame,customConfigXML:brain ? "assets/brain-course-config.xml" : d.customConfig.xml.path,customWordlists:d.customConfig.wordlists,useSounds:d.useSounds,autoLoadSounds:d.autoLoadSounds};
             this.setCurrentWordList("stage_" + stageId,CORE_CONNECTION_ID);
-            this.setCurrentWordListLocation("assets/stage-wordlists/",CORE_CONNECTION_ID);
+            this.setCurrentWordListLocation(brain ? "" : "assets/stage-wordlists/",CORE_CONNECTION_ID);
             this.setCurrentWordListPackage("stage_" + stageId,CORE_CONNECTION_ID);
             this.setCurrentSentenceListPackage(null,CORE_CONNECTION_ID);
             this.setCurrentGameLessonType("reading",CORE_CONNECTION_ID);
             this.setPlayingStandardGame("true",CORE_CONNECTION_ID);
             this.setDoubleNuggets("false",CORE_CONNECTION_ID);
             this.setGameConfigData(cfg);
-            this.openScreen("gorillaTickler",CORE_CONNECTION_ID);
+            this.openScreen(gameName,CORE_CONNECTION_ID);
             return true;
          }
          i++;

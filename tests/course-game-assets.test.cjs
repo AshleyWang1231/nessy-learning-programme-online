@@ -13,6 +13,16 @@ test('every Island 1 Gorilla Tickler stage has a lesson-aware game mapping',()=>
   assert.equal(expected.length,14);
   assert.deepEqual(Object.entries(games).sort(),expected.sort());
 });
+test('each Island 1 Brain Drain stage has its own lesson mapping and converted questions',()=>{
+  const brain=require('../course-brain-games.js');
+  assert.deepEqual(brain,{'106253':2,'106477':8});
+  const rows=require('./brain-drain-all-candidates.sample.json');
+  const xml=fs.readFileSync(path.join(root,'assets/brain-course-config.xml'),'utf8');
+  for(const id of Object.keys(brain)) {
+    const packaged=packageStage('brain',rows.filter(r=>r.stage_id===id));
+    assert.ok(xml.includes(packaged.xml));
+  }
+});
 test('the linked game stages have independent wordlists and all required audio',()=>{
   const sample=require('./wordlist-106217.sample.json');
   const p=packageStage('word',sample);
