@@ -12,8 +12,9 @@
     return '▶ Play';
   }
   function map() {
-    app.innerHTML = `<div class="course-wrap"><div class="intro"><div><span class="tag">READING & SPELLING</span><h1>Choose an island</h1><p>Explore the course, one lesson at a time.</p></div></div><div class="island-grid">${data.islands.map(i=>`<button class="island-card" data-island="${i.number}"><img src="assets/course/island-${i.number}.png" alt=""><b>Island ${i.number}</b></button>`).join('')}</div></div>`;
-    app.querySelectorAll('[data-island]').forEach(b=>b.addEventListener('click',()=>island(Number(b.dataset.island))));window.scrollTo(0,0);
+    app.innerHTML = `<div class="course-wrap"><div class="intro"><div><span class="tag">READING & SPELLING</span><h1>Choose an island</h1><p>Choose Island 1 to start playing.</p></div></div><div class="island-grid">${data.islands.map(i=>`<button class="island-card" data-island="${i.number}" ${i.number===1?'':'disabled'}><img src="assets/course/island-${i.number}.png" alt=""><b>Island ${i.number}${i.number===1?' · Play':' · Coming later'}</b></button>`).join('')}</div><button class="view-lessons" id="view-lessons">View lessons in Island 1</button></div>`;
+    app.querySelectorAll('[data-island]').forEach(b=>b.addEventListener('click',()=>{if(Number(b.dataset.island)===1) location.href='course-game.html?stage=106217';}));
+    document.getElementById('view-lessons').onclick=()=>island(1);window.scrollTo(0,0);
   }
   function island(number) {
     const item=data.islands.find(i=>i.number===number);if(!item)return map();

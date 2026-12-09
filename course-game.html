@@ -195,6 +195,19 @@ details .link{margin-top:.5rem; background:var(--panel); border:2px solid var(--
   *{animation:none!important; transition:none!important}
   header,#stage,#dock,footer,details{opacity:1!important}
 }
+/* Course activities use the available viewport without requiring browser fullscreen. */
+body{padding:0;overflow:hidden;background:#10273a}
+.app{min-height:100dvh;display:block}
+.app>header,.app>footer,.app>details,.char,.extra{display:none!important}
+#frame{position:fixed;inset:3.25rem 0 0;width:100%;height:calc(100dvh - 3.25rem);display:grid;place-items:center;gap:0}
+#stage{width:min(100vw,calc((100dvh - 3.25rem) * 4 / 3));border:0;border-radius:0;box-shadow:none;animation:none;opacity:1}
+#dock{position:fixed;top:.25rem;right:.35rem;width:min(21rem,55vw);height:2.75rem;z-index:11;padding:.1rem .4rem;gap:.2rem}
+#mute{width:2rem;height:2rem}
+#fs{height:2.2rem;padding:0 .65rem;box-shadow:none;font-size:.85rem}
+#course-back{z-index:101!important;top:.35rem!important;left:.35rem!important;padding:.45rem .65rem!important}
+#course-status{position:fixed;z-index:102;bottom:.35rem;left:50%;transform:translateX(-50%);background:#fff;color:#163a54;border-radius:.4rem;padding:.35rem .6rem;font-size:.85rem}
+#course-status:empty{display:none}
+@media(max-width:600px){#dock{width:auto}#dock .slider,#dock .lvl{display:none}#fs span{display:none}}
 </style>
 
 <!-- Audio boost: must run BEFORE ruffle.js. Routes every AudioContext's output through a gain stage (0-300%) and a limiter. -->

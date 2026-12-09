@@ -5,6 +5,7 @@
   const lesson = brain ? window.NessyBrainGames[stageId] : window.NessyCourseGames[stageId];
   const gameId = brain ? 'SC16IR93' : 'JP7IM4NZ';
   const status = document.createElement('p');
+  status.id = 'course-status';
   status.setAttribute('role', 'status');
   document.addEventListener('DOMContentLoaded', () => document.body.append(status));
   if (!lesson) {
