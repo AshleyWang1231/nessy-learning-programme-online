@@ -79,7 +79,10 @@ header :focus-visible{outline-color:#fff}
 .boot{position:absolute; inset:0; z-index:2; display:grid; place-content:center; justify-items:center; gap:1rem; color:#fff; font-family:Fredoka,'Trebuchet MS',system-ui,sans-serif; font-weight:500; font-size:1.3rem; text-align:center; padding:1rem; transition:opacity .5s;
   background:linear-gradient(#0b8fe8,#6fc4ff 70%,#b3e1ff)}
 .boot .ring{width:3.4rem; height:3.4rem; border-radius:50%; border:5px solid rgba(255,255,255,.35); border-top-color:#fff; animation:spin .9s linear infinite}
-body.ready .boot{opacity:0; pointer-events:none}
+body.ready.game-visible .boot{opacity:0; pointer-events:none}
+body:not(.game-visible) #stage ruffle-player{visibility:hidden}
+body.report-phase #stage::before{height:15%;background:#fff}
+body.report-phase #stage::after{display:block;top:0;right:0;bottom:auto;width:21%;height:8%;background:#fff}
 body.failed .boot .ring{display:none}
 #retry{height:2.9rem; padding:0 1.4rem; border-radius:999px; border:0; background:var(--hot); color:var(--on-hot); font-family:Fredoka,'Trebuchet MS',system-ui,sans-serif; font-weight:600; font-size:1rem; box-shadow:0 .25rem 0 var(--hot-deep); transition:transform .15s, box-shadow .15s}
 #retry:hover{transform:translateY(-2px); box-shadow:0 .38rem 0 var(--hot-deep)}
@@ -321,7 +324,7 @@ body{padding:0;overflow:hidden;background:#10273a}
 <script src="sqljs/sql-wasm.js"></script>
 <script src="course-persistence.js"></script>
 <script src="course-host.js"></script>
-<a id="course-back" href="index.html" style="position:fixed;top:8px;left:8px;z-index:10;background:white;color:#24506a;padding:10px;border-radius:8px;text-decoration:none;font-weight:bold">← Back to lesson</a>
+<a id="course-back" href="index.html" style="position:fixed;top:8px;left:8px;z-index:10;background:white;color:#24506a;padding:10px;border-radius:8px;text-decoration:none;font-weight:bold">← Back to home</a>
 <script src="course-games.js"></script>
 <script src="course-brain-games.js"></script>
 <script src="stage-results.js"></script>

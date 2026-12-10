@@ -28,7 +28,7 @@ test('completion and return wait for the legacy database commit',async()=>{
   assert.equal(prevented,true);assert.equal(f.c.location.href,'');
   release(true);await returning;
   assert.equal(JSON.parse(f.entries.get('nessy.course.stage.106217')).hits,8);
-  assert.match(f.c.location.href,/#lesson-1-2$/);
+  assert.match(f.c.location.href,/index\.html$/);
 });
 
 test('Brain Drain early end is saved with actual answers and returns to its lesson',async()=>{
@@ -73,5 +73,5 @@ test('embedded return waits for profile commit and sends the saved nugget total'
   assert.equal(prevented,true); assert.equal(messages.length,0);
   release(true); await returning;
   assert.equal(messages[0].message.nuggets,7);
-  assert.equal(messages[0].message.hash,'#lesson-1-2');
+  assert.equal(messages[0].message.hash,'');
 });
