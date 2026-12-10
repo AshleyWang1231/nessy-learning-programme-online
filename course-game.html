@@ -436,9 +436,10 @@ body{padding:0;overflow:hidden;background:#10273a}
       if (!acquired) throw new Error('This course is already open in another tab. Close it and retry.');
       await nlpBoot(t => status(t));
       reset.disabled = false;
+      status('Loading game engine…');
       const p = RufflePlayer.newest().createPlayer();
       $('stage').append(p);
-      const ready = () => { if (document.body.classList.contains('ready')) return; status('Running', 'ok'); document.body.classList.add('ready'); applyVolume(); };
+      const ready = () => { if (document.body.classList.contains('ready')) return; status('Starting Island 1…', 'ok'); document.body.classList.add('ready'); applyVolume(); };
       p.addEventListener('loadedmetadata', ready);
       await p.ruffle().load({ url: 'nlp-course.swf', allowScriptAccess: true, base: '.' });
       ready();                                         // in case the event fired early or not at all
