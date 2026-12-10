@@ -138,21 +138,29 @@
   window.nlpBoot = async (status) => {
     status('Reading file list…');
     const savedState = idbGet('state').catch(e => { blocked = true; saveFailed(e); return null; });
+    const starterData = fetch('course-starter-data.json').then(r => r.ok ? r.json() : null).catch(() => null);
     const starterFiles = fetch('manifest.json').then(async mr => {
       if (!mr.ok) throw new Error('manifest.json could not be loaded (' + mr.status + ')');
       const manifest = await mr.json();
-      const downloads = Object.keys(manifest.files).filter(k => k.startsWith('user/') && k.endsWith('.nlp')).map(async k => {
-        try { const r = await fetch(k); if (r.ok) cache.set(k, new Uint8Array(await r.arrayBuffer())); } catch (e) { lg('preload failed', k, String(e)); }
-      });
-      return {manifest, downloads};
+      return manifest;
     });
-    const [{manifest, downloads}, engine, s] = await Promise.all([starterFiles, initSqlJs({ locateFile: f => 'sqljs/' + f }), savedState]);
+    const [manifest, engine, s] = await Promise.all([starterFiles, initSqlJs({ locateFile: f => 'sqljs/' + f }), savedState]);
     M = manifest; dirs = new Set(M.dirs); SQL = engine;
     status('Restoring your saved progress…');
     try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}   // ask the browser not to evict saved progress
     if (s) { s.o.forEach(([k, v]) => overlay.set(k, v)); s.d.forEach(k => deleted.add(k)); s.n.forEach(k => newDirs.add(k)); }
     status('Loading starter databases…');
-    await Promise.all(downloads);
+    const need = Object.keys(M.files).filter(k => k.startsWith('user/') && k.endsWith('.nlp') && !overlay.has(k) && !deleted.has(k));
+    const bundle = need.length ? await starterData : null;
+    await Promise.all(need.map(async k => {
+      try {
+        if (typeof bundle?.[k] === 'string') {
+          const raw = atob(bundle[k]);
+          if (raw.length === M.files[k]) { cache.set(k, Uint8Array.from(raw, c => c.charCodeAt(0))); return; }
+        }
+      } catch (_) {}
+      try { const r = await fetch(k); if (r.ok) cache.set(k, new Uint8Array(await r.arrayBuffer())); } catch (e) { lg('preload failed', k, String(e)); }
+    }));
   };
   window.nlpReset = async () => {
     if (blocked || resetting) { alert('Saved progress is not available to reset right now.'); return; }
