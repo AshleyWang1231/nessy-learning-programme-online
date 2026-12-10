@@ -200,7 +200,11 @@ body{padding:0;overflow:hidden;background:#10273a}
 .app{min-height:100dvh;display:block}
 .app>header,.app>footer,.app>details,.char,.extra{display:none!important}
 #frame{position:fixed;inset:0;width:100%;height:100dvh;display:grid;place-items:center;gap:0}
-#stage{width:100vw;height:100dvh;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none;animation:none;opacity:1}
+#stage{width:min(100vw,calc(100dvh * 23 / 16));height:auto;aspect-ratio:23 / 16;border:0;border-radius:0;box-shadow:none;animation:none;opacity:1}
+#stage ruffle-player{left:-2.174%;top:-12.5%;width:104.348%;height:112.5%;right:auto;bottom:auto}
+#stage::before,#stage::after{content:"";position:absolute;background:#10273a;z-index:4;pointer-events:auto}
+#stage::before{left:0;right:0;bottom:0;height:3.5%}
+#stage::after{right:0;bottom:0;width:15%;height:8%}
 #dock{display:none!important}
 #mute{width:2rem;height:2rem}
 #fs{height:2.2rem;padding:0 .65rem;box-shadow:none;font-size:.85rem}
@@ -322,7 +326,7 @@ body{padding:0;overflow:hidden;background:#10273a}
 <script src="course-brain-games.js"></script>
 <script src="stage-results.js"></script>
 <script src="course-game.js"></script>
-<script>window.RufflePlayer={config:{publicPath:'ruffle/',autoplay:'on',scale:'exactFit',forceScale:true,unmuteOverlay:'hidden',letterbox:'on',logLevel:'info',contextMenu:'off',warnOnUnsupportedContent:false}};</script>
+<script>window.RufflePlayer={config:{publicPath:'ruffle/',autoplay:'on',scale:'showAll',forceScale:true,unmuteOverlay:'hidden',letterbox:'on',logLevel:'info',contextMenu:'off',warnOnUnsupportedContent:false}};</script>
 <script src="ruffle/ruffle.js"></script>
 <script>
 (() => {
