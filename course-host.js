@@ -137,11 +137,9 @@
 
   window.nlpBoot = async (status) => {
     status('Reading file list…');
-    const mr = await fetch('manifest.json');
+    const [mr, engine] = await Promise.all([fetch('manifest.json'), initSqlJs({ locateFile: f => 'sqljs/' + f })]);
     if (!mr.ok) throw new Error('manifest.json could not be loaded (' + mr.status + ')');
-    M = await mr.json(); dirs = new Set(M.dirs);
-    status('Starting database engine…');
-    SQL = await initSqlJs({ locateFile: f => 'sqljs/' + f });
+    M = await mr.json(); dirs = new Set(M.dirs); SQL = engine;
     status('Restoring your saved progress…');
     try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}   // ask the browser not to evict saved progress
     let s;

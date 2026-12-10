@@ -38,16 +38,15 @@
       }
       window.removeEventListener('message', onReturn);
       shell.remove();
-      const route = String(event.data.hash || '').match(/^#lesson-(\d+)-(\d+)$/);
-      if (route) { location.hash = route[0]; lesson(Number(route[1]), Number(route[2])); }
-      else map();
+      history.replaceState(null, '', location.pathname);
+      map();
     };
     window.addEventListener('message', onReturn);
   }
   function map() {
-    app.innerHTML = `<div class="course-wrap"><div class="intro"><div><span class="tag">READING & SPELLING</span><h1>Choose an island</h1><p>Choose Island 1 to start playing.</p></div></div><div class="island-grid">${data.islands.map(i=>`<button class="island-card" data-island="${i.number}" ${i.number===1?'':'disabled'}><img src="assets/course/island-${i.number}.png" alt=""><b>Island ${i.number}${i.number===1?' · Play':' · Coming later'}</b></button>`).join('')}</div><button class="view-lessons" id="view-lessons">View lessons in Island 1</button></div>`;
+    app.innerHTML = `<div class="course-wrap"><div class="intro"><div><span class="tag">READING & SPELLING</span><h1>Choose an island</h1><p>Choose Island 1 to start playing.</p></div></div><div class="island-grid">${data.islands.filter(i=>i.number===1).map(i=>`<button class="island-card" data-island="${i.number}" ${i.number===1?'':'disabled'}><img src="assets/course/island-${i.number}.png" alt=""><b>Island ${i.number}${i.number===1?' · Play':' · Coming later'}</b></button>`).join('')}</div></div>`;
     app.querySelectorAll('[data-island]').forEach(b=>b.addEventListener('click',()=>{if(Number(b.dataset.island)===1) openGame('106217');}));
-    document.getElementById('view-lessons').onclick=()=>island(1);window.scrollTo(0,0);
+    window.scrollTo(0,0);
   }
   function island(number) {
     const item=data.islands.find(i=>i.number===number);if(!item)return map();
@@ -66,6 +65,6 @@
     });
     document.getElementById('back').onclick=()=>island(islandNumber);window.scrollTo(0,0);
   }
-  document.getElementById('home').onclick=()=>{if(data)map()};
-  Promise.all([fetch('course-index.json').then(r=>{if(!r.ok)throw Error('course data unavailable');return r.json()}),fetch('island-1-videos.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('island-1-worksheets.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([result,videoIndex,worksheetIndex])=>{data=result;videos=videoIndex;worksheets=worksheetIndex;const route=location.hash.match(/^#lesson-(\d+)-(\d+)$/);if(route)lesson(Number(route[1]),Number(route[2]));else map()}).catch(()=>{app.innerHTML='<div class="course-wrap"><div class="error">The course list could not be loaded. <a href="legacy.html">Open the classic programme</a></div></div>'});
+  const home = document.getElementById('home'); if (home) home.onclick=()=>{if(data)map()};
+  Promise.all([fetch('course-index.json').then(r=>{if(!r.ok)throw Error('course data unavailable');return r.json()}),fetch('island-1-videos.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('island-1-worksheets.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([result,videoIndex,worksheetIndex])=>{data=result;videos=videoIndex;worksheets=worksheetIndex;map()}).catch(()=>{app.innerHTML='<div class="course-wrap"><div class="error">The course list could not be loaded. <a href="legacy.html">Open the classic programme</a></div></div>'});
 })();

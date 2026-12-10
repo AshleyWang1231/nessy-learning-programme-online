@@ -185,7 +185,7 @@ class app.bdc.nlp.games.gorilla_tickler.GorillaTickler extends app.bdc.nlp.games
    }
    function fOutroScreen()
    {
-      utils.Animator.fFindFrame(this._clip.outroAnim,utils.Proxy.create(this,this.fGameEnded));
+      this.fGameEnded();
    }
    function $gameListeners(p_b)
    {

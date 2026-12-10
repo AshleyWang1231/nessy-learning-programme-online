@@ -20,7 +20,7 @@
   let pendingSave = null;
   document.addEventListener('DOMContentLoaded', () => {
     const back = document.getElementById('course-back');
-    back.href = 'index.html#lesson-1-' + lesson;
+    back.href = 'index.html';
     back.addEventListener('click', async event => {
       const embedded = window.parent && window.parent !== window;
       if (!pendingSave && !embedded) return;
@@ -29,7 +29,7 @@
       if (embedded) {
         if (!await window.nlpCourseCommit()) { status.textContent = 'Progress could not be saved. Please try again.'; return; }
         const nuggets = typeof window.nlpCourseNuggets === 'function' ? window.nlpCourseNuggets() : null;
-        window.parent.postMessage({type: 'nessy-course-return', hash: '#lesson-1-' + lesson, nuggets}, location.origin);
+        window.parent.postMessage({type: 'nessy-course-return', hash: '', nuggets}, location.origin);
       }
       else location.href = back.href;
     });
@@ -51,12 +51,13 @@
     }, 0);
   };
   window.nlpProbeGameStarted = (id, wordlist) => {
-    if (id === gameId && wordlist === 'stage_' + stageId) receiver.start();
+    if (id === gameId && wordlist === 'stage_' + stageId) { receiver.start(); document.body.classList?.add('game-visible'); }
     else receiver.cancel();
   };
   window.nlpProbeGameResults = (id, hits, misses, single, time, legacyError, wordlist) => {
     if (wordlist !== 'stage_' + stageId) return;
     if (pendingSave) return;
+    document.body.classList?.add('report-phase');
     const operation = (async () => {
       status.textContent = 'Saving your activity…';
       try {

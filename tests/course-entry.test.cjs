@@ -11,7 +11,7 @@ test('Island 1 fills the browser without requesting native fullscreen',async()=>
   c.window=c;
   vm.runInNewContext(fs.readFileSync(require.resolve('../course.js'),'utf8'),c);
   await new Promise(r=>setImmediate(r));
-  assert.match(app.innerHTML,/View lessons/);
+  assert.doesNotMatch(app.innerHTML,/View lessons|Coming later/);
   buttons[0].click();
   assert.equal(fullscreen,0);
   assert.equal(shell.child.src,'course-game.html?stage=106217');
