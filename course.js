@@ -44,7 +44,7 @@
     window.addEventListener('message', onReturn);
   }
   function map() {
-    app.innerHTML = `<div class="course-wrap"><div class="intro"><div><span class="tag">READING & SPELLING</span><h1>Choose an island</h1><p>Choose Island 1 to start playing.</p></div></div><div class="island-grid">${data.islands.filter(i=>i.number===1).map(i=>`<button class="island-card" data-island="${i.number}" ${i.number===1?'':'disabled'}><img src="assets/course/island-${i.number}.png" alt=""><b>Island ${i.number}${i.number===1?' · Play':' · Coming later'}</b></button>`).join('')}</div></div>`;
+    app.innerHTML = `<div class="course-wrap"><div class="intro"><div><span class="tag">READING & SPELLING</span><h1>Choose an island</h1><p>Choose Island 1 to start playing.</p></div></div><div class="island-grid">${data.islands.map(i=>`<button class="island-card" data-island="${i.number}" ${i.number===1?'':'disabled'}><img src="assets/course/island-${i.number}.png" alt=""><b>Island ${i.number}${i.number===1?' · Play':' · Coming later'}</b></button>`).join('')}</div></div>`;
     app.querySelectorAll('[data-island]').forEach(b=>b.addEventListener('click',()=>{if(Number(b.dataset.island)===1) openGame('106217');}));
     window.scrollTo(0,0);
   }
