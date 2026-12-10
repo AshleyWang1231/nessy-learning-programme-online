@@ -20,7 +20,13 @@
     } catch (_) { badge.textContent = ''; }
   }
   showNuggets();
+  let gameShell = null, gameFrame = null;
   function openGame(stageId) {
+    if (gameShell && gameFrame) {
+      gameShell.hidden = false;
+      gameFrame.contentWindow.postMessage({type:'nessy-course-resume'}, location.origin);
+      return;
+    }
     const shell = document.createElement('div');
     shell.className = 'course-game-shell';
     const frame = document.createElement('iframe');
@@ -30,14 +36,14 @@
     frame.src = 'course-game.html?stage=' + encodeURIComponent(stageId);
     shell.append(frame);
     document.body.append(shell);
+    gameShell = shell; gameFrame = frame;
     const onReturn = event => {
       if (event.origin !== location.origin || event.source !== frame.contentWindow || event.data?.type !== 'nessy-course-return') return;
       if (Number.isSafeInteger(event.data.nuggets) && event.data.nuggets >= 0) {
         try { localStorage.setItem('nessy.course.nuggets', String(event.data.nuggets)); } catch (_) {}
         showNuggets();
       }
-      window.removeEventListener('message', onReturn);
-      shell.remove();
+      shell.hidden = true;
       history.replaceState(null, '', location.pathname);
       map();
     };

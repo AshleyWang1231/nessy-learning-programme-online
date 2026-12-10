@@ -386,6 +386,12 @@ class app.bdc.nlp.NLP extends app.bdc.nlp.Methods
    }
    function openScreen(featureName, connectionId)
    {
+      if(featureName == app.bdc.nlp.data.ApplicationData.FEATURE_HOME && app.bdc.nlp.data.ApplicationData.LOGGED_IN && !this._bCourseStarted)
+      {
+         var courseStage = flash.external.ExternalInterface.call("nlpGetCourseStage");
+         this._bCourseStarted = true;
+         if(courseStage && this.$launchProbe(courseStage)) return;
+      }
       var _loc9_;
       this.enableAllFeatures(false,CORE_CONNECTION_ID);
       if(SHELL.pdfOpen())

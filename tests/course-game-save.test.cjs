@@ -9,7 +9,7 @@ function fixture(commit, stage='106217') {
   const events={}, backEvents={}, entries=new Map();
   const back={href:'http://localhost/index.html#lesson-1-2',addEventListener(k,f){backEvents[k]=f;}};
   const status={setAttribute(){},textContent:''};
-  const c={URLSearchParams,location:{search:'?stage='+stage,href:''},setTimeout:fn=>fn(),
+  const c={URLSearchParams,location:{search:'?stage='+stage,href:''},setTimeout:fn=>fn(),addEventListener(){},
     document:{createElement(){return status;},addEventListener(k,f){(events[k]??=[]).push(f);},
       body:{append(){}},querySelector(){return {nlpLaunchProbe(){return true;}};},getElementById(){return back;}},
     localStorage:{setItem(k,v){entries.set(k,v);}},NessyStageResults:receiver,NessyCourseGames:{'106217':2},NessyBrainGames:{'106477':8},nlpCourseCommit:commit};

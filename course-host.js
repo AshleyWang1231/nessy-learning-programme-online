@@ -137,19 +137,22 @@
 
   window.nlpBoot = async (status) => {
     status('Reading file list…');
-    const [mr, engine] = await Promise.all([fetch('manifest.json'), initSqlJs({ locateFile: f => 'sqljs/' + f })]);
-    if (!mr.ok) throw new Error('manifest.json could not be loaded (' + mr.status + ')');
-    M = await mr.json(); dirs = new Set(M.dirs); SQL = engine;
+    const savedState = idbGet('state').catch(e => { blocked = true; saveFailed(e); return null; });
+    const starterFiles = fetch('manifest.json').then(async mr => {
+      if (!mr.ok) throw new Error('manifest.json could not be loaded (' + mr.status + ')');
+      const manifest = await mr.json();
+      const downloads = Object.keys(manifest.files).filter(k => k.startsWith('user/') && k.endsWith('.nlp')).map(async k => {
+        try { const r = await fetch(k); if (r.ok) cache.set(k, new Uint8Array(await r.arrayBuffer())); } catch (e) { lg('preload failed', k, String(e)); }
+      });
+      return {manifest, downloads};
+    });
+    const [{manifest, downloads}, engine, s] = await Promise.all([starterFiles, initSqlJs({ locateFile: f => 'sqljs/' + f }), savedState]);
+    M = manifest; dirs = new Set(M.dirs); SQL = engine;
     status('Restoring your saved progress…');
     try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}   // ask the browser not to evict saved progress
-    let s;
-    try { s = await idbGet('state'); } catch (e) { blocked = true; saveFailed(e); }                     // never overwrite progress we couldn't read
     if (s) { s.o.forEach(([k, v]) => overlay.set(k, v)); s.d.forEach(k => deleted.add(k)); s.n.forEach(k => newDirs.add(k)); }
     status('Loading starter databases…');
-    const need = Object.keys(M.files).filter(k => k.startsWith('user/') && k.endsWith('.nlp') && !overlay.has(k) && !deleted.has(k));
-    await Promise.all(need.map(async k => {
-      try { const r = await fetch(k); if (r.ok) cache.set(k, new Uint8Array(await r.arrayBuffer())); } catch (e) { lg('preload failed', k, String(e)); }
-    }));
+    await Promise.all(downloads);
   };
   window.nlpReset = async () => {
     if (blocked || resetting) { alert('Saved progress is not available to reset right now.'); return; }
