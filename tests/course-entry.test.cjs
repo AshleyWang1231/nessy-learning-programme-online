@@ -18,3 +18,24 @@ test('Island 1 fills the browser without requesting native fullscreen',async()=>
   assert.equal(fullscreen,0);
   assert.equal(shell.child.src,'course-game.html?stage=106217');
 });
+
+test('returning home keeps the game frame and resumes it on the next visit',async()=>{
+  const buttons=[{dataset:{island:'1'},addEventListener(type,fn){this.click=fn;}}];
+  const listeners={}; let frame, shell, created=0;
+  const app={innerHTML:'',querySelectorAll(){return buttons;}};
+  const child={postMessage(message){child.message=message;}};
+  const document={getElementById:id=>id==='app'?app:{},createElement(tag){
+    if(tag==='iframe') return frame={setAttribute(){},contentWindow:child};
+    created++; return shell={style:{},append(){}};
+  },body:{append(){}},addEventListener(){}};
+  const c={document,location:{origin:'http://localhost',pathname:'/'},history:{replaceState(){}},
+    addEventListener(k,fn){listeners[k]=fn;},removeEventListener(){},fetch:async url=>({ok:true,json:async()=>url==='course-index.json'?{islands:[{number:1}]}:{}}),
+    NessyCourseGames:{},NessyBrainGames:{},scrollTo(){},localStorage:{getItem(){return null;},setItem(){}}};
+  c.window=c;vm.runInNewContext(fs.readFileSync(require.resolve('../course.js'),'utf8'),c);
+  await new Promise(r=>setImmediate(r)); buttons[0].click();
+  listeners.message({origin:'http://localhost',source:frame.contentWindow,data:{type:'nessy-course-return'}});
+  assert.equal(shell.hidden,true);
+  buttons[0].click();
+  assert.equal(created,1);assert.equal(shell.hidden,false);
+  assert.equal(child.message.type,'nessy-course-resume');
+});

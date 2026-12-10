@@ -17,7 +17,28 @@
     save: result => localStorage.setItem('nessy.course.stage.' + stageId, JSON.stringify(result)),
   });
   let requested = false;
+  window.nlpGetCourseStage = () => stageId;
   let pendingSave = null;
+  let suspended = false;
+  let completed = false;
+  let gameStarted = false;
+  function playerControl(action) {
+    try { document.querySelector('ruffle-player')?.ruffle()?.[action]?.(); } catch (_) {}
+  }
+  window.addEventListener('message', event => {
+    if (event.origin !== location.origin || event.source !== window.parent || event.data?.type !== 'nessy-course-resume') return;
+    suspended = false;
+    playerControl('play');
+    if (completed) {
+      completed = false;
+      receiver.cancel();
+      document.body.classList?.remove('report-phase', 'game-visible');
+      status.textContent = '';
+      try {
+        if (!document.querySelector('ruffle-player')?.nlpLaunchProbe(stageId)) throw Error('restart failed');
+      } catch (_) { status.textContent = 'The activity could not restart. Please reload and try again.'; }
+    }
+  });
   document.addEventListener('DOMContentLoaded', () => {
     const back = document.getElementById('course-back');
     back.href = 'index.html';
@@ -29,6 +50,9 @@
       if (embedded) {
         if (!await window.nlpCourseCommit()) { status.textContent = 'Progress could not be saved. Please try again.'; return; }
         const nuggets = typeof window.nlpCourseNuggets === 'function' ? window.nlpCourseNuggets() : null;
+        if (gameStarted) completed = true;
+        suspended = true;
+        playerControl('pause');
         window.parent.postMessage({type: 'nessy-course-return', hash: '', nuggets}, location.origin);
       }
       else location.href = back.href;
@@ -51,12 +75,13 @@
     }, 0);
   };
   window.nlpProbeGameStarted = (id, wordlist) => {
-    if (id === gameId && wordlist === 'stage_' + stageId) { receiver.start(); document.body.classList?.add('game-visible'); }
+    if (id === gameId && wordlist === 'stage_' + stageId) { gameStarted = true; receiver.start(); document.body.classList?.add('game-visible'); if (suspended) playerControl('pause'); }
     else receiver.cancel();
   };
   window.nlpProbeGameResults = (id, hits, misses, single, time, legacyError, wordlist) => {
     if (wordlist !== 'stage_' + stageId) return;
     if (pendingSave) return;
+    completed = true;
     document.body.classList?.add('report-phase');
     const operation = (async () => {
       status.textContent = 'Saving your activity…';
